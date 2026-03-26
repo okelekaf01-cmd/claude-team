@@ -1,0 +1,268 @@
+{
+  "title": "Tide Commander",
+  "teamName": "Claude Code Agent Team",
+  "mission": "Turn one operator goal into coordinated subagent work from a single terminal.",
+  "refreshMs": 900,
+  "orchestration": {
+    "defaultProvider": "mock",
+    "plannerAgentId": "lead",
+    "reviewerAgentId": "reviewer",
+    "workerAgentIds": [
+      "researcher",
+      "frontend",
+      "backend",
+      "tooling"
+    ],
+    "artifactDir": ".tide/runs",
+    "maxParallel": 3
+  },
+  "boss": {
+    "defaultProvider": "claudeBoss",
+    "artifactDir": ".tide/boss",
+    "subagentsDir": ".claude/agents",
+    "attachByDefault": true
+  },
+  "tmux": {
+    "defaultProvider": "claudeInteractive",
+    "sessionPrefix": "tide",
+    "layout": "even-horizontal",
+    "artifactDir": ".tide/live",
+    "windowName": "agent-team",
+    "attachByDefault": true,
+    "borderColor": "colour244",
+    "activeBorderColor": "colour46"
+  },
+  "providers": {
+    "mock": {
+      "type": "mock",
+      "minDelayMs": 700,
+      "maxDelayMs": 1600
+    },
+    "claude": {
+      "type": "claude",
+      "command": "claude",
+      "model": "sonnet",
+      "effort": "max",
+      "permissionMode": "plan",
+      "appendSystemPrompt": "You are one member of a coordinated software agent team. Stay concise, file-aware, and explicit about assumptions.",
+      "noSessionPersistence": true
+    },
+    "claudeInteractive": {
+      "type": "claude",
+      "command": "claude",
+      "model": "sonnet",
+      "effort": "max",
+      "permissionMode": "acceptEdits",
+      "appendSystemPrompt": "You are one member of a coordinated software agent team. You are operating inside a dedicated tmux pane. Keep progress visible, work steadily, and write checkpoints to the shared session files.",
+      "noSessionPersistence": true
+    },
+    "claudeBoss": {
+      "type": "claude",
+      "command": "claude",
+      "model": "sonnet",
+      "effort": "max",
+      "permissionMode": "default",
+      "appendSystemPrompt": "You are the lead orchestrator for a software agent team. Delegate proactively to project subagents when a task fits their specialty, especially for codebase exploration, frontend reasoning, backend/runtime reasoning, tooling/safety work, and review synthesis."
+    }
+  },
+  "lanes": [
+    {
+      "id": "command",
+      "label": "Command"
+    },
+    {
+      "id": "explore",
+      "label": "Explore"
+    },
+    {
+      "id": "build",
+      "label": "Build"
+    },
+    {
+      "id": "review",
+      "label": "Review"
+    }
+  ],
+  "agents": [
+    {
+      "id": "lead",
+      "name": "lead",
+      "role": "orchestrator",
+      "lane": "command",
+      "task": "turn one operator goal into clean work packets",
+      "status": "coordinating",
+      "load": 0.82,
+      "latencyMs": 140,
+      "confidence": 0.95,
+      "provider": "claude",
+      "brief": "Own planning, routing, and summaries between specialists."
+    },
+    {
+      "id": "researcher",
+      "name": "researcher",
+      "role": "repo mapper",
+      "lane": "explore",
+      "task": "map repo structure and relevant files fast",
+      "status": "researching",
+      "load": 0.64,
+      "latencyMs": 190,
+      "confidence": 0.92,
+      "provider": "claude",
+      "brief": "Read the repository, locate modules, and identify the key files for everyone else."
+    },
+    {
+      "id": "frontend",
+      "name": "frontend",
+      "role": "ui architect",
+      "lane": "explore",
+      "task": "assess user-facing architecture and flows",
+      "status": "researching",
+      "load": 0.62,
+      "latencyMs": 230,
+      "confidence": 0.86,
+      "provider": "claude",
+      "brief": "Focus on UI, interaction flows, terminal UX, and user-facing architecture."
+    },
+    {
+      "id": "backend",
+      "name": "backend",
+      "role": "systems engineer",
+      "lane": "build",
+      "task": "assess backend flows and operational risks",
+      "status": "coding",
+      "load": 0.67,
+      "latencyMs": 255,
+      "confidence": 0.88,
+      "provider": "claude",
+      "brief": "Focus on orchestration logic, task execution, process control, and data flow."
+    },
+    {
+      "id": "tooling",
+      "name": "tooling",
+      "role": "workflow engineer",
+      "lane": "build",
+      "task": "improve tooling, safety, and operator workflow",
+      "status": "coding",
+      "load": 0.59,
+      "latencyMs": 280,
+      "confidence": 0.84,
+      "provider": "claude",
+      "brief": "Focus on terminal ergonomics, process management, safety rails, and developer workflow."
+    },
+    {
+      "id": "reviewer",
+      "name": "reviewer",
+      "role": "critic",
+      "lane": "review",
+      "task": "merge specialist outputs into one recommendation",
+      "status": "reviewing",
+      "load": 0.56,
+      "latencyMs": 200,
+      "confidence": 0.92,
+      "provider": "claude",
+      "brief": "Challenge assumptions, merge findings, and produce a final operator-facing summary."
+    }
+  ],
+  "handoffs": [
+    [
+      "lead",
+      "researcher"
+    ],
+    [
+      "lead",
+      "frontend"
+    ],
+    [
+      "lead",
+      "backend"
+    ],
+    [
+      "lead",
+      "tooling"
+    ],
+    [
+      "researcher",
+      "reviewer"
+    ],
+    [
+      "frontend",
+      "reviewer"
+    ],
+    [
+      "backend",
+      "reviewer"
+    ],
+    [
+      "tooling",
+      "reviewer"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "receive-objective",
+      "title": "translate the operator goal into specialist tasks",
+      "lane": "command",
+      "owner": "lead",
+      "status": "running",
+      "progress": 0.52,
+      "branch": "team/plan",
+      "priority": "high"
+    },
+    {
+      "id": "map-repo",
+      "title": "survey the repo and identify high-value files",
+      "lane": "explore",
+      "owner": "researcher",
+      "status": "running",
+      "progress": 0.48,
+      "branch": "team/research",
+      "priority": "high"
+    },
+    {
+      "id": "frontend-pass",
+      "title": "assess terminal UX and operator flow",
+      "lane": "explore",
+      "owner": "frontend",
+      "status": "queued",
+      "progress": 0.16,
+      "branch": "team/frontend",
+      "priority": "high"
+    },
+    {
+      "id": "backend-pass",
+      "title": "assess orchestration runtime and process model",
+      "lane": "build",
+      "owner": "backend",
+      "status": "queued",
+      "progress": 0.11,
+      "branch": "team/backend",
+      "priority": "medium"
+    },
+    {
+      "id": "tooling-pass",
+      "title": "assess tooling, permissions, and safety rails",
+      "lane": "build",
+      "owner": "tooling",
+      "status": "queued",
+      "progress": 0.09,
+      "branch": "team/tooling",
+      "priority": "medium"
+    },
+    {
+      "id": "merge-findings",
+      "title": "merge findings into one operator recommendation",
+      "lane": "review",
+      "owner": "reviewer",
+      "status": "queued",
+      "progress": 0.05,
+      "branch": "team/review",
+      "priority": "low"
+    }
+  ],
+  "events": [
+    "lead accepted a fresh operator objective",
+    "researcher started mapping the repository for the team",
+    "frontend and backend are waiting on scoped assignments",
+    "reviewer is standing by for specialist summaries"
+  ]
+}

@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+.tide/live/
+.tide/boss/
+.tide/monitor/
+.tide/runs/
+.claude/settings.local.json
